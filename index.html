@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="แก้ไขและกรองข้อมูล Excel สร้างกราฟ และส่งออกจากเบราว์เซอร์" />
+    <meta name="theme-color" content="#f4f6f4" />
+    <title>Excel Workspace</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell masthead">
+        <span class="brand"><span class="brand-mark" data-icon="table"></span> Excel Workspace</span>
+      </div>
+    </header>
+
+    <main class="shell workspace">
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <h1 id="title">Excel</h1>
+          <p>เปิดไฟล์เพื่อแก้ไข กรอง และสร้างกราฟจากข้อมูลในชีต</p>
+        </div>
+        <div class="actions">
+          <div id="export-actions" class="menu-anchor" hidden>
+            <button id="export-button" class="button" aria-expanded="false" aria-controls="export-menu"><span data-icon="download"></span> ส่งออกข้อมูล <span data-icon="down"></span></button>
+            <div id="export-menu" class="popover export-menu" hidden>
+              <button id="export-xlsx" class="menu-option"><span data-icon="table"></span> Excel (.xlsx)</button>
+              <button id="export-csv" class="menu-option"><span data-icon="file"></span> CSV (.csv)</button>
+            </div>
+          </div>
+          <button id="open-button" class="button primary"><span data-icon="upload"></span> เปิดไฟล์ Excel</button>
+          <input id="file-input" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden />
+        </div>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <section id="empty-workspace" class="empty-workspace" aria-labelledby="empty-title">
+        <span class="file-icon" data-icon="upload"></span>
+        <h2 id="empty-title">ลากไฟล์มาวางที่นี่</h2>
+        <p>รองรับไฟล์ .xlsx, .xls และ .csv</p>
+      </section>
+
+      <section id="file-card" class="file-card" aria-label="ไฟล์ที่กำลังแก้ไข" hidden>
+        <div class="file-info">
+          <span class="file-icon" data-icon="file"></span>
+          <div class="file-text">
+            <strong id="file-name" class="file-title"></strong>
+            <div id="file-detail" class="metadata"></div>
+          </div>
+        </div>
+        <label class="sheet-control"><span data-icon="layers"></span> ชีต <select id="sheet-select"></select></label>
+      </section>
+      <div id="boards" class="boards" hidden>
+        <section class="panel table-panel" aria-labelledby="table-title">
+          <div class="panel-heading table-heading">
+            <div class="section-title"><span class="section-icon" data-icon="table"></span><h2 id="table-title">ตารางข้อมูล</h2></div>
+            <div class="table-tools">
+              <button id="clear-filters" class="button small" hidden><span data-icon="close"></span> ล้างตัวกรอง</button>
+              <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="ค้นหาในชีต" aria-label="ค้นหาในชีต" /></label>
+              <label class="page-size">แถวต่อหน้า <input id="page-size" type="number" min="1" step="1" value="25" inputmode="numeric" /></label>
+            </div>
+          </div>
+          <div id="table-scroll" class="table-scroll">
+            <table aria-label="ข้อมูลในชีต"><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+          </div>
+          <div class="table-footer">
+            <span id="row-status" aria-live="polite"></span>
+            <div class="pagination">
+              <button id="previous" class="icon-button" title="หน้าก่อนหน้า" aria-label="หน้าก่อนหน้า"><span data-icon="left"></span></button>
+              <span id="page-status"></span>
+              <button id="next" class="icon-button" title="หน้าถัดไป" aria-label="หน้าถัดไป"><span data-icon="right"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="graph-panel" class="panel graph-panel" aria-labelledby="chart-title">
+          <div class="panel-heading graph-heading">
+            <div class="section-title"><span class="section-icon" data-icon="chart"></span><h2 id="chart-title">กราฟข้อมูล</h2></div>
+            <button id="download-graph" class="icon-button" title="ดาวน์โหลดกราฟ PNG" aria-label="ดาวน์โหลดกราฟ PNG"><span data-icon="download"></span></button>
+          </div>
+          <div class="graph-content">
+            <div class="segments" role="group" aria-label="ชนิดกราฟ">
+              <button type="button" data-chart="bar" aria-pressed="true"><span data-icon="chart"></span> กราฟแท่ง</button>
+              <button type="button" data-chart="line" aria-pressed="false"><span data-icon="line"></span> กราฟเส้น</button>
+            </div>
+            <div class="axes">
+              <label>หมวดหมู่ <select id="category"></select></label>
+              <label>ค่าที่แสดง <select id="metric"></select></label>
+            </div>
+            <details class="chart-style">
+              <summary>ขนาดและสี</summary>
+              <div class="chart-style-fields">
+                <label>กว้าง (px) <input id="chart-width" type="number" min="120" max="1440" step="1" inputmode="numeric" placeholder="อัตโนมัติ" /></label>
+                <label>สูง (px) <input id="chart-height" type="number" min="120" max="1200" step="1" inputmode="numeric" placeholder="อัตโนมัติ" /></label>
+                <div class="chart-color">
+                  <label for="chart-color">สีกราฟ</label>
+                  <input id="chart-color" type="color" value="#32916b" />
+                  <input id="chart-hex" type="text" value="#32916b" maxlength="7" pattern="#?[0-9a-fA-F]{6}" aria-label="รหัสสี HEX" />
+                </div>
+              </div>
+            </details>
+            <figure class="graph-figure" aria-labelledby="graph-label">
+              <figcaption id="graph-label"></figcaption>
+              <div class="chart-area"><canvas id="chart" role="img" aria-label="กราฟจากข้อมูลที่แสดง"></canvas><div id="empty-chart" class="empty-chart" hidden>ไม่มีข้อมูลสำหรับกราฟ</div></div>
+            </figure>
+            <div class="chart-footer"><span class="live-dot"></span><span id="chart-detail"></span></div>
+          </div>
+        </section>
+      </div>
+      <p id="editing-tip" class="editing-tip" hidden><span data-icon="edit"></span> ดับเบิลคลิกเซลล์หรือกด Enter เพื่อแก้ไข</p>
+      <aside id="filter-popover" class="popover filter-popover" aria-labelledby="filter-title" hidden>
+        <div class="filter-top"><strong id="filter-title"></strong><button id="close-filter" class="icon-button" aria-label="ปิดตัวกรอง"><span data-icon="close"></span></button></div>
+        <label class="search filter-search"><span data-icon="search"></span><input id="filter-search" type="search" placeholder="ค้นหาค่า" aria-label="ค้นหาค่าในคอลัมน์" /></label>
+        <div id="date-range" class="date-range" hidden>
+          <label>ตั้งแต่ <input id="date-from" type="date" /></label>
+          <label>ถึง <input id="date-to" type="date" /></label>
+          <p id="date-error" role="alert" hidden>วันสิ้นสุดต้องตรงกับหรืออยู่หลังวันเริ่มต้น</p>
+        </div>
+        <div id="filter-options" class="filter-options"></div>
+        <div class="filter-actions"><button id="reset-filter" class="button small">ล้างคอลัมน์นี้</button><button id="apply-filter" class="button small primary">ใช้ตัวกรอง</button></div>
+      </aside>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </main>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
